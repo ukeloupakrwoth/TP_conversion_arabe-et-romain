@@ -1,7 +1,13 @@
 import 'dart:io';
 
-// Fonction 1 : Arabe → Romain
+// ==========================
+// Arabe → Romain
+// ==========================
 String arabeRomain(int nombre) {
+  if (nombre < 1 || nombre > 3999) {
+    return "Erreur : la limite de nombre est juste 3999, veuillez taper un autre nombre.";
+  }
+
   var table = {
     1000: "M",
     900: "CM",
@@ -30,7 +36,9 @@ String arabeRomain(int nombre) {
   return resultat;
 }
 
-// Fonction 2 : Romain → Arabe
+// ==========================
+// Romain → Arabe
+// ==========================
 int romainArabe(String romain) {
   Map<String, int> valeurs = {
     "M": 1000,
@@ -43,11 +51,18 @@ int romainArabe(String romain) {
   };
 
   int total = 0;
+  romain = romain.toUpperCase();
 
   for (int i = 0; i < romain.length; i++) {
+    if (!valeurs.containsKey(romain[i])) {
+      return -1; // caractère invalide
+    }
+
     int valeurActuelle = valeurs[romain[i]]!;
     int valeurSuivante =
-        (i + 1 < romain.length) ? valeurs[romain[i + 1]]! : 0;
+        (i + 1 < romain.length && valeurs.containsKey(romain[i + 1]))
+            ? valeurs[romain[i + 1]]!
+            : 0;
 
     if (valeurActuelle < valeurSuivante) {
       total -= valeurActuelle;
@@ -56,20 +71,39 @@ int romainArabe(String romain) {
     }
   }
 
+  if (total < 1 || total > 3999) {
+    return -1;
+  }
+
   return total;
 }
 
-// Fonction principale (test)
+// ==========================
+// MAIN
+// ==========================
 void main() {
-  print("Entrez un nombre arabe : ");
-  int nombre = int.parse(stdin.readLineSync()!);
+  print("Entrez un nombre (arabe ou romain) entre 1 et 3999 :");
+  String? input = stdin.readLineSync();
 
-  String resultatRomain = arabeRomain(nombre);
-  print("Equivalent romain : $resultatRomain");
+  if (input == null || input.isEmpty) {
+    print("Entrée invalide.");
+    return;
+  }
 
-  print("\nEntrez un nombre romain : ");
-  String romain = stdin.readLineSync()!;
+  // Vérifie si c'est un nombre arabe
+  int? nombre = int.tryParse(input);
 
-  int resultatArabe = romainArabe(romain);
-  print("Equivalent arabe : $resultatArabe");
+  if (nombre != null) {
+    // Cas : nombre arabe
+    print("Romain : ${arabeRomain(nombre)}");
+  } else {
+    // Cas : nombre romain
+    int resultat = romainArabe(input);
+
+    if (resultat == -1) {
+      print("Erreur : nombre romain invalide ou hors limite (1-3999).");
+    } else {
+      print("Arabe : $resultat");
+    }
+  }
 }
